@@ -23,7 +23,6 @@ function LegacyPostRedirect() {
 function App() {
   return (
     <div className="app">
-      <StarfieldBackground />
       <Analytics />
       <SpeedInsights />
       <RouteEffects />
@@ -32,23 +31,26 @@ function App() {
       </a>
       <ScrollPhysicsProvider>
         <Navbar />
-        <main id="content" className="main" tabIndex={-1}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/writing" element={<Writing />} />
-            <Route path="/writing/:slug" element={<BlogPost />} />
-            <Route path="/blogs" element={<Navigate to="/writing" replace />} />
-            <Route path="/blog" element={<Navigate to="/writing" replace />} />
-            <Route path="/blog/:slug" element={<LegacyPostRedirect />} />
-            <Route path="/journal" element={<Navigate to="/writing#learning-log" replace />} />
-            <Route path="/accomplishments" element={<Accomplishments />} />
-            <Route path="/skills" element={<Navigate to="/#skills" replace />} />
-            <Route path="/education" element={<Navigate to="/#education" replace />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
+        <div className="curtain-main-wrap">
+          <StarfieldBackground />
+          <main id="content" className="main" tabIndex={-1}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/writing" element={<Writing />} />
+              <Route path="/writing/:slug" element={<BlogPost />} />
+              <Route path="/blogs" element={<Navigate to="/writing" replace />} />
+              <Route path="/blog" element={<Navigate to="/writing" replace />} />
+              <Route path="/blog/:slug" element={<LegacyPostRedirect />} />
+              <Route path="/journal" element={<Navigate to="/writing#learning-log" replace />} />
+              <Route path="/accomplishments" element={<Accomplishments />} />
+              <Route path="/skills" element={<Navigate to="/#skills" replace />} />
+              <Route path="/education" element={<Navigate to="/#education" replace />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </main>
+        </div>
         <Footer />
       </ScrollPhysicsProvider>
     </div>

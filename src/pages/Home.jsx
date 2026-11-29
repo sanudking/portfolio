@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import Hero from "../components/Hero";
 import Skills from "../components/Skills";
@@ -35,22 +34,6 @@ function Home() {
       <ScholasticAchievements />
       <GitHubContributions />
       <Reading />
-
-      <Inertial as="section" className="cta inertial-block" depth={0.7} lag={6}>
-        <h2>Let&apos;s build something together</h2>
-        <p>
-          I&apos;m open to internships, freelance work and side projects. If you
-          have an idea, I&apos;d love to hear about it.
-        </p>
-        <div className="cta-actions">
-          <Link className="btn btn-primary" to="/contact">
-            Get in touch
-          </Link>
-          <Link className="btn btn-ghost" to="/projects">
-            Browse projects
-          </Link>
-        </div>
-      </Inertial>
 
       <VisitorCounter />
     </div>
