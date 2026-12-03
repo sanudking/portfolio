@@ -16,22 +16,42 @@ function HeroPlanetCanvas({ planets, activePlanetId, onReady }) {
     if (viewers.length === 0) return;
 
     let done = false;
-    const handleLoad = () => {
+    const markReady = () => {
       if (done) return;
       done = true;
       onReady?.();
     };
 
-    viewers.forEach((viewer) => {
+    const makeMatte = (viewer) => {
+      const materials = viewer.model?.materials;
+      if (!materials) return;
+
+      for (const material of materials) {
+        material.pbrMetallicRoughness.setMetallicFactor(0);
+        material.pbrMetallicRoughness.setRoughnessFactor(1);
+        if (material.pbrMetallicRoughness.metallicRoughnessTexture) {
+          material.pbrMetallicRoughness.metallicRoughnessTexture.setTexture(null);
+        }
+      }
+    };
+
+    const cleanups = viewers.map((viewer) => {
+      const handleLoad = () => {
+        makeMatte(viewer);
+        markReady();
+      };
+
       if (viewer.loaded) {
         handleLoad();
-        return;
+        return () => {};
       }
+
       viewer.addEventListener("load", handleLoad, { once: true });
+      return () => viewer.removeEventListener("load", handleLoad);
     });
 
     return () => {
-      viewers.forEach((viewer) => viewer.removeEventListener("load", handleLoad));
+      cleanups.forEach((cleanup) => cleanup());
     };
   }, [onReady]);
 
@@ -46,6 +66,9 @@ function HeroPlanetCanvas({ planets, activePlanetId, onReady }) {
           data-name={planet.id}
           src={planet.model}
           alt={`A 3D model of ${planet.label}`}
+          environment-image="neutral"
+          exposure="0.8"
+          shadow-intensity="0"
           disable-zoom
           disable-pan
           touch-action="pan-y"

@@ -280,8 +280,8 @@ function Navbar() {
         }
       }
 
-      const sigma = 1.65;
-      const maxBoost = 0.48;
+      const sigma = 0.95;
+      const maxBoost = 0.5;
       let settled = true;
 
       for (let i = 0; i < spans.length; i++) {
