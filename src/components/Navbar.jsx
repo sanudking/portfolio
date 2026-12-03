@@ -314,13 +314,24 @@ function Navbar() {
     };
 
     const onPointerMove = (e) => {
-      if (e.target.closest?.(".nav-writing")) {
+      if (e.target.closest?.(".nav-writing") || links.length === 0) {
         if (pointerYRef.current !== null) {
           pointerYRef.current = null;
           kick();
         }
         return;
       }
+
+      const firstRect = links[0].getBoundingClientRect();
+      const lastRect = links[links.length - 1].getBoundingClientRect();
+      if (e.clientY < firstRect.top || e.clientY > lastRect.bottom) {
+        if (pointerYRef.current !== null) {
+          pointerYRef.current = null;
+          kick();
+        }
+        return;
+      }
+
       pointerYRef.current = e.clientY;
       kick();
     };
