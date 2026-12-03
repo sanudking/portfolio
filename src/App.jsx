@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useParams } from "react-router-dom";
+import { Routes, Route, Navigate, Link, useLocation, useParams } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import StarfieldBackground from "./components/StarfieldBackground";
@@ -21,6 +21,9 @@ function LegacyPostRedirect() {
 }
 
 function App() {
+  const { pathname } = useLocation();
+  const showBackHome = pathname !== "/" && !pathname.startsWith("/writing/");
+
   return (
     <div className="app">
       <Analytics />
@@ -34,6 +37,11 @@ function App() {
         <div className="curtain-main-wrap">
           <StarfieldBackground />
           <main id="content" className="main" tabIndex={-1}>
+            {showBackHome && (
+              <Link className="page-back" to="/">
+                <span aria-hidden="true">←</span> Back to home
+              </Link>
+            )}
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/projects" element={<Projects />} />

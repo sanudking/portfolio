@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Inertial from "./Inertial";
 import "../styles/github.css";
 
 const API_URL =
   "https://github-contributions-api.jogruber.de/v4/sanudking?y=last";
 const GITHUB_URL = "https://github.com/sanudking";
+const CACHE_KEY = "github-contributions:sanudking";
 
 const MONTH_LABELS = [
   "Jan",
@@ -21,10 +22,6 @@ const MONTH_LABELS = [
   "Dec",
 ];
 
-// Weekday labels sit on rows 1, 3 and 5 so they can never collide with the
-// month labels above and stay short enough for the narrow gutter.
-const ROW_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
-
 function formatDate(iso) {
   const date = new Date(`${iso}T00:00:00`);
   return date.toLocaleDateString(undefined, {
@@ -34,15 +31,26 @@ function formatDate(iso) {
   });
 }
 
-function buildWeeks(contributions) {
+function sliceLast12Months(contributions) {
   if (!contributions.length) return [];
+  const last = new Date(`${contributions[contributions.length - 1].date}T00:00:00`);
+  const minYM = last.getFullYear() * 12 + last.getMonth() - 11;
+  return contributions.filter((day) => {
+    const d = new Date(`${day.date}T00:00:00`);
+    return d.getFullYear() * 12 + d.getMonth() >= minYM;
+  });
+}
 
-  // The API range does not start on a Sunday, so pad the first column with
+function buildWeeks(contributions) {
+  const recent = sliceLast12Months(contributions);
+  if (!recent.length) return [];
+
+  // The range may not start on a Sunday, so pad the first column with
   // empty cells to keep every column aligned to real weekdays.
-  const leading = new Date(`${contributions[0].date}T00:00:00`).getDay();
+  const leading = new Date(`${recent[0].date}T00:00:00`).getDay();
   const cells = [
     ...Array.from({ length: leading }, () => null),
-    ...contributions,
+    ...recent,
   ];
 
   const weeks = [];
@@ -53,6 +61,7 @@ function buildWeeks(contributions) {
 }
 
 function GitHubContributions() {
+  const bodyRef = useRef(null);
   const [contributions, setContributions] = useState(null);
   const [total, setTotal] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -61,6 +70,19 @@ function GitHubContributions() {
     let cancelled = false;
 
     async function loadContributions() {
+      try {
+        const cached = sessionStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed.days) && typeof parsed.lastYear === "number") {
+            setContributions(parsed.days);
+            setTotal(parsed.lastYear);
+          }
+        }
+      } catch {
+        // Ignore storage errors (private mode / quota).
+      }
+
       try {
         const response = await fetch(API_URL);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -74,9 +96,21 @@ function GitHubContributions() {
 
         setContributions(days);
         setTotal(lastYear);
+        setFailed(false);
+
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ days, lastYear }));
+        } catch {
+          // Ignore storage errors.
+        }
       } catch (err) {
         console.error("Error fetching GitHub contributions:", err);
-        if (!cancelled) setFailed(true);
+        if (!cancelled) {
+          setContributions((current) => {
+            if (current === null) setFailed(true);
+            return current;
+          });
+        }
       }
     }
 
@@ -97,7 +131,7 @@ function GitHubContributions() {
   // each edge), so keying on the month alone would swallow the current one.
   const monthLabels = useMemo(() => {
     const seen = new Set();
-    return weeks.map((week) => {
+    const raw = weeks.map((week) => {
       const first = week.find(Boolean);
       if (!first) return "";
       const date = new Date(`${first.date}T00:00:00`);
@@ -106,14 +140,30 @@ function GitHubContributions() {
       seen.add(key);
       return MONTH_LABELS[date.getMonth()];
     });
+
+    // Prevent close month labels (e.g. a 1-2 week partial month) from overlapping.
+    let lastShown = -Infinity;
+    return raw.map((label, i) => {
+      if (!label) return "";
+      const nextLabelIndex = raw.findIndex((other, j) => j > i && other);
+      if (i === 0 && nextLabelIndex !== -1 && nextLabelIndex - i < 3) {
+        return "";
+      }
+      if (i - lastShown < 3) {
+        return "";
+      }
+      lastShown = i;
+      return label;
+    });
   }, [weeks]);
 
   const columnCount = weeks.length || 53;
+  const showPlaceholder = contributions === null;
 
-  // Optional widget — never leave a broken section on the page.
-  if (failed) return null;
-
-  const isLoading = contributions === null;
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [columnCount, contributions]);
 
   return (
     <section id="github" className="section github-section">
@@ -122,7 +172,20 @@ function GitHubContributions() {
           <span className="eyebrow">Open source</span>
           <h2 className="section-title">Contribution activity</h2>
           <p className="section-sub">
-            {total === null ? (
+            {failed ? (
+              <>
+                Live contribution graph is temporarily unavailable — view on{" "}
+                <a
+                  className="github-link"
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub
+                </a>
+                .
+              </>
+            ) : total === null ? (
               "Loading the last year of commits, reviews and issues…"
             ) : (
               <>
@@ -144,13 +207,7 @@ function GitHubContributions() {
 
       <Inertial className="inertial-block" depth={0.5} lag={4}>
         <div className="github-card card">
-          <div className="github-body">
-            <div className="github-weekdays" aria-hidden="true">
-              {ROW_LABELS.map((label, i) => (
-                <span key={i}>{label}</span>
-              ))}
-            </div>
-
+          <div className="github-body" ref={bodyRef}>
             <div className="github-plot">
               <div
                 className="github-months"
@@ -159,7 +216,7 @@ function GitHubContributions() {
                   gridTemplateColumns: `repeat(${columnCount}, minmax(var(--cell), 1fr))`,
                 }}
               >
-                {isLoading
+                {showPlaceholder
                   ? Array.from({ length: columnCount }, (_, i) => (
                       <span key={i} />
                     ))
@@ -173,12 +230,14 @@ function GitHubContributions() {
                 }}
                 role="img"
                 aria-label={
-                  isLoading
-                    ? "Loading GitHub contribution activity"
-                    : `${total} GitHub contributions in the last year`
+                  failed
+                    ? "GitHub contribution graph unavailable"
+                    : showPlaceholder
+                      ? "Loading GitHub contribution activity"
+                      : `${total} GitHub contributions in the last year`
                 }
               >
-                {isLoading
+                {showPlaceholder
                   ? Array.from({ length: columnCount * 7 }, (_, i) => (
                       <span
                         key={i}

@@ -1,24 +1,24 @@
 .achievements-section {
-  padding-top: var(--space-8);
+  padding-top: var(--space-7);
 }
 
 .achievements-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
 }
 
 .achievement-card {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: var(--space-5);
+  padding: var(--space-3) var(--space-4);
 }
 .achievement-card h3 {
-  margin: var(--space-3) 0 var(--space-1);
-  font-size: var(--text-lg);
+  margin: var(--space-2) 0 2px;
+  font-size: var(--text-base);
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 .achievement-top {
   display: flex;
@@ -40,6 +40,6 @@
 
 @media (max-width: 900px) {
   .achievements-section {
-    padding-top: var(--space-7);
+    padding-top: var(--space-6);
   }
 }

@@ -71,7 +71,7 @@ function Skills() {
     <section id="skills" className="section skills-section">
       <Inertial className="inertial-block" depth={0.8} lag={5}>
         <div className="section-head">
-          <span className="eyebrow">Toolbox</span>
+          <span className="eyebrow">Craft</span>
           <h2 className="section-title">Skills &amp; technologies</h2>
           <p className="section-sub">
             The stack I reach for when turning an idea into a working product.

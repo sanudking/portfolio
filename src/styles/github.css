@@ -13,8 +13,12 @@
   align-items: stretch;
   gap: var(--space-2);
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   padding-bottom: 4px;
+}
+
+.github-body::-webkit-scrollbar {
+  display: none;
 }
 
 .github-weekdays {
@@ -181,6 +185,6 @@
   }
   .github-weekdays span,
   .github-months span {
-    font-size: 0.6rem;
+    font-size: var(--text-2xs);
   }
 }

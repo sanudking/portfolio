@@ -5,15 +5,13 @@ const FIELD_RADIUS = 170;
 const WELL_RADIUS = 110;
 const LINK_RADIUS = 210;
 const LINK_DISTANCE = 104;
-const MIN_PARTICLES = 36;
-const MAX_PARTICLES = 170;
+const STAR_AREA_PER_PARTICLE = 12500;
+const MIN_PARTICLES = 16;
+const MAX_PARTICLES = 600;
 const MAX_DPR = 2;
-const MAX_SPEED = 1.5;
-const SCROLL_FORCE = 0.03;
-const SCROLL_MAX_DELTA = 80;
-const STREAK_MIN_SPEED = 0.9;
-const STREAK_SCALE = 8;
-const MAX_STREAK = 14;
+const MAX_SPEED = 0.55;
+const SCROLL_FORCE = 0.01;
+const SCROLL_MAX_DELTA = 60;
 
 const STAR_FIRST_DELAY = 1800;
 const STAR_MIN_INTERVAL = 4500;
@@ -21,9 +19,9 @@ const STAR_MAX_INTERVAL = 12000;
 const STAR_SPEED_MIN = 6;
 const STAR_SPEED_MAX = 14;
 const STAR_INFLUENCE = 150;
-const STAR_PUSH = 0.55;
-const STAR_WAKE = 0.6;
-const STAR_SWIRL = 0.22;
+const STAR_PUSH = 0.2;
+const STAR_WAKE = 0.2;
+const STAR_SWIRL = 0.08;
 const STAR_FLASH = 0.9;
 const STAR_EXIT_MARGIN = 140;
 const DEG = Math.PI / 180;
@@ -39,10 +37,6 @@ function StarfieldBackground() {
     if (!canvas || !ctx) return;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pointerQuery = window.matchMedia("(pointer: fine)");
-    const coarsePointerQuery = window.matchMedia(
-      "(pointer: coarse), (hover: none)"
-    );
 
     let width = 0;
     let height = 0;
@@ -79,34 +73,46 @@ function StarfieldBackground() {
     function makeParticle() {
       const depth = 0.3 + Math.random() * 0.7;
       const angle = Math.random() * Math.PI * 2;
-      const drift = 0.05 + Math.random() * 0.12;
+      const drift = 0.03 + Math.random() * 0.06;
+      const baseVx = Math.cos(angle) * drift;
+      const baseVy = Math.sin(angle) * drift;
 
       return {
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: Math.cos(angle) * drift,
-        vy: Math.sin(angle) * drift,
+        vx: baseVx,
+        vy: baseVy,
+        baseVx,
+        baseVy,
         depth,
-        radius: (0.5 + depth * 1.5) * 1.95,
-        alpha: 0.16 + depth * 0.42,
+        radius: 0.65 + depth * 1.35,
+        alpha: 0.24 + depth * 0.52,
         color: Math.random() < 0.7 ? 0 : 1,
         phase: Math.random() * Math.PI * 2,
         flash: 0,
+        sparkleCooldown: 4000 + Math.random() * 18000,
+        sparkleLife: 0,
       };
     }
 
-    function seedParticles() {
-      const count = clamp(
-        Math.floor((width * height) / 12500),
+    function targetParticleCount() {
+      return clamp(
+        Math.round((width * height) / STAR_AREA_PER_PARTICLE),
         MIN_PARTICLES,
         MAX_PARTICLES
       );
-      particles = Array.from({ length: count }, makeParticle);
+    }
+
+    function seedParticles() {
+      particles = Array.from({ length: targetParticleCount() }, makeParticle);
     }
 
     function makeShootingStar(entry) {
       const speed = STAR_SPEED_MIN + Math.random() * (STAR_SPEED_MAX - STAR_SPEED_MIN);
-      const angle = (16 + Math.random() * 38) * DEG;
+      const isNarrow = width < 640;
+      const angle = isNarrow
+        ? (36 + Math.random() * 28) * DEG
+        : (18 + Math.random() * 36) * DEG;
       const vx = Math.cos(angle) * speed;
       const vy = Math.sin(angle) * speed;
 
@@ -114,11 +120,13 @@ function StarfieldBackground() {
       let y;
 
       if (entry === "top") {
-        x = Math.random() * width * 0.75 - width * 0.1;
-        y = -STAR_EXIT_MARGIN * 0.5;
+        x = isNarrow
+          ? width * (Math.random() * 0.55 - 0.15)
+          : width * (Math.random() * 0.75 - 0.1);
+        y = -36;
       } else {
-        x = -STAR_EXIT_MARGIN * 0.5;
-        y = Math.random() * height * 0.45;
+        x = -36;
+        y = Math.random() * height * 0.4;
       }
 
       // Roughly how long until it leaves the viewport; keeps the fade honest.
@@ -126,7 +134,7 @@ function StarfieldBackground() {
       const FRAME_MS = 16.667;
       const travelX = (width + STAR_EXIT_MARGIN - x) / vx;
       const travelY = (height + STAR_EXIT_MARGIN - y) / vy;
-      const maxLife = Math.max(travelX, travelY) * FRAME_MS;
+      const maxLife = Math.min(travelX, travelY) * FRAME_MS;
 
       return {
         x,
@@ -275,29 +283,32 @@ function StarfieldBackground() {
 
       for (const particle of particles) {
         const twinkle = 0.85 + Math.sin(now * 0.001 + particle.phase) * 0.15;
-        const speed = Math.hypot(particle.vx, particle.vy);
         const glow = 1 + particle.flash * 1.35;
+        const sparkleCurve =
+          particle.sparkleLife > 0 ? Math.sin(particle.sparkleLife * Math.PI) : 0;
 
-        ctx.globalAlpha = Math.min(1, particle.alpha * twinkle * glow);
+        ctx.globalAlpha = Math.min(
+          1,
+          particle.alpha * twinkle * glow + sparkleCurve * 0.55
+        );
         ctx.fillStyle = colors[particle.color];
-
-        // Fast dust (usually from scrolling) stretches into a short comet trail.
-        if (!coarsePointerQuery.matches && speed > STREAK_MIN_SPEED) {
-          const streak = Math.min(speed * STREAK_SCALE, MAX_STREAK);
-          ctx.strokeStyle = colors[particle.color];
-          ctx.lineWidth = particle.radius * 1.4;
-          ctx.beginPath();
-          ctx.moveTo(
-            particle.x - (particle.vx / speed) * streak,
-            particle.y - (particle.vy / speed) * streak
-          );
-          ctx.lineTo(particle.x, particle.y);
-          ctx.stroke();
-        }
 
         ctx.beginPath();
         ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
         ctx.fill();
+
+        if (sparkleCurve > 0.05) {
+          const arm = particle.radius * (2.2 + sparkleCurve * 3.2);
+          ctx.globalAlpha = sparkleCurve * 0.75;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(particle.x - arm, particle.y);
+          ctx.lineTo(particle.x + arm, particle.y);
+          ctx.moveTo(particle.x, particle.y - arm);
+          ctx.lineTo(particle.x, particle.y + arm);
+          ctx.stroke();
+        }
       }
 
       ctx.globalAlpha = 1;
@@ -374,8 +385,10 @@ function StarfieldBackground() {
 
     function draw(now) {
       ctx.clearRect(0, 0, width, height);
-      if (pointer.active && pointerQuery.matches) drawWell();
-      drawLinks();
+      if (pointer.active) {
+        drawWell();
+        drawLinks();
+      }
       drawParticles(now);
       drawShootingStars(now);
     }
@@ -426,7 +439,7 @@ function StarfieldBackground() {
           particle.vy -= scrollDelta * SCROLL_FORCE * particle.depth * step;
         }
 
-        if (pointer.active && pointerQuery.matches) {
+        if (pointer.active) {
           const dx = particle.x - pointer.x;
           const dy = particle.y - pointer.y;
           const distSq = dx * dx + dy * dy;
@@ -435,17 +448,17 @@ function StarfieldBackground() {
             const dist = Math.sqrt(distSq);
             const falloff = 1 - dist / FIELD_RADIUS;
             const force =
-              falloff * falloff * (0.4 + particle.depth * 0.3);
+              falloff * falloff * (0.15 + particle.depth * 0.12);
 
             // Push particles away while bending their path around the cursor.
             particle.vx += (dx / dist) * force * step;
             particle.vy += (dy / dist) * force * step;
-            particle.vx += (-dy / dist) * force * 0.25 * step;
-            particle.vy += (dx / dist) * force * 0.25 * step;
+            particle.vx += (-dy / dist) * force * 0.2 * step;
+            particle.vy += (dx / dist) * force * 0.2 * step;
 
             // Cursor movement carries a wake of dust with it.
-            particle.vx += pointer.vx * 0.02 * falloff * step;
-            particle.vy += pointer.vy * 0.02 * falloff * step;
+            particle.vx += pointer.vx * 0.007 * falloff * step;
+            particle.vy += pointer.vy * 0.007 * falloff * step;
           }
         }
 
@@ -456,8 +469,20 @@ function StarfieldBackground() {
 
         particle.flash *= Math.pow(0.94, step);
 
-        particle.vx *= damping;
-        particle.vy *= damping;
+        if (particle.sparkleLife > 0) {
+          particle.sparkleLife = Math.max(0, particle.sparkleLife - dt / 1100);
+        } else {
+          particle.sparkleCooldown -= dt;
+          if (particle.sparkleCooldown <= 0) {
+            if (Math.random() < 0.25) particle.sparkleLife = 1;
+            particle.sparkleCooldown = 7000 + Math.random() * 18000;
+          }
+        }
+
+        // Ease back toward each particle's baseline drift so interactions don't
+        // herd and stall particles at the edges or behind the navbar.
+        particle.vx += (particle.baseVx - particle.vx) * (1 - damping);
+        particle.vy += (particle.baseVy - particle.vy) * (1 - damping);
 
         const speed = Math.hypot(particle.vx, particle.vy);
         const maxSpeed =
@@ -471,7 +496,7 @@ function StarfieldBackground() {
         particle.x += particle.vx * step;
         particle.y += particle.vy * step;
 
-        const margin = 16;
+        const margin = 4;
         if (particle.x < -margin) particle.x = width + margin;
         if (particle.x > width + margin) particle.x = -margin;
         if (particle.y < -margin) particle.y = height + margin;
@@ -528,6 +553,15 @@ function StarfieldBackground() {
           particle.x *= scaleX;
           particle.y *= scaleY;
         }
+
+        const targetCount = targetParticleCount();
+        if (particles.length < targetCount) {
+          while (particles.length < targetCount) {
+            particles.push(makeParticle());
+          }
+        } else if (particles.length > targetCount) {
+          particles.length = targetCount;
+        }
       }
 
       if (motionQuery.matches) drawStatic();
@@ -539,8 +573,6 @@ function StarfieldBackground() {
     }
 
     function handlePointerMove(event) {
-      if (!pointerQuery.matches) return;
-
       if (!pointer.active) {
         pointer.x = event.clientX;
         pointer.y = event.clientY;
@@ -551,6 +583,18 @@ function StarfieldBackground() {
         pointer.targetX = event.clientX;
         pointer.targetY = event.clientY;
       }
+    }
+
+    function handlePointerDown(event) {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      pointer.targetX = event.clientX;
+      pointer.targetY = event.clientY;
+      pointer.active = true;
+    }
+
+    function handlePointerUp(event) {
+      if (event.pointerType !== "mouse") pointer.active = false;
     }
 
     function handlePointerOut(event) {
@@ -588,7 +632,10 @@ function StarfieldBackground() {
     readTheme();
     start();
 
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("pointercancel", handlePointerUp, { passive: true });
     window.addEventListener("pointerout", handlePointerOut);
     window.addEventListener("blur", handleBlur);
     window.addEventListener("resize", handleResize);
@@ -599,7 +646,10 @@ function StarfieldBackground() {
       stop();
       themeObserver.disconnect();
       window.clearTimeout(resizeTimer);
+      window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
       window.removeEventListener("pointerout", handlePointerOut);
       window.removeEventListener("blur", handleBlur);
       window.removeEventListener("resize", handleResize);

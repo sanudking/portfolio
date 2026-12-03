@@ -34,21 +34,30 @@
 
 .hero-title {
   margin-bottom: var(--space-4);
+  font-family: var(--font-hero);
   font-size: var(--text-display);
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
 }
 
 .hero-desc {
   max-width: 500px;
+  font-family: var(--font-lead);
   font-size: var(--text-lg);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
   color: var(--muted);
+}
+
+.hero-highlight {
+  color: var(--accent);
+  font-weight: 500;
 }
 
 .hero-buttons {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-3);
   margin-top: var(--space-5);
 }
@@ -235,6 +244,11 @@
   .viewer-container {
     max-width: 320px;
   }
+  .controls-panel {
+    flex-direction: column;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 520px) {
@@ -249,6 +263,6 @@
     max-width: 260px;
   }
   .hero-buttons .btn {
-    flex: 1 1 100%;
+    flex: 1 1 0;
   }
 }

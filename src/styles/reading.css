@@ -9,10 +9,12 @@
   border-top: 1px solid var(--border);
 }
 .reading-list li {
-  padding: var(--space-3) 2px;
+  padding: var(--space-2) 2px;
   border-bottom: 1px solid var(--border);
   color: var(--text);
-  font-size: var(--text-base);
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: 1.15;
 }
 .reading-list li::before {
   content: "—";
@@ -28,8 +30,8 @@
 
 @media (max-width: 520px) {
   .reading-list li {
-    padding: var(--space-3) 2px;
-    font-size: var(--text-sm);
+    padding: var(--space-2) 2px;
+    font-size: var(--text-lg);
     overflow-wrap: anywhere;
   }
 }

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import "../styles/footer.css";
 
-const EMAIL = "sanudking@gmail.com";
 const SCRAMBLE_CHARS = "!<>-_\\/[]{}—=+*^?#";
 const SCRAMBLE_DURATION_MS = 150;
 
@@ -119,10 +118,8 @@ function Footer() {
   const pillElsRef = useRef([]);
   const bodiesRef = useRef([]);
   const physicsRafRef = useRef(0);
-  const copyTimerRef = useRef(0);
 
   const reducedMotion = usePrefersReducedMotion();
-  const [copied, setCopied] = useState(false);
   const [broken, setBroken] = useState(false);
 
   const physicsItems = useMemo(
@@ -135,32 +132,9 @@ function Footer() {
 
   useEffect(() => {
     return () => {
-      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
       if (physicsRafRef.current) window.cancelAnimationFrame(physicsRafRef.current);
     };
   }, []);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-    } catch {
-      const input = document.createElement("textarea");
-      input.value = EMAIL;
-      input.setAttribute("readonly", "");
-      input.style.position = "fixed";
-      input.style.opacity = "0";
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand("copy");
-      document.body.removeChild(input);
-    }
-
-    setCopied(true);
-    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => {
-      setCopied(false);
-    }, 1800);
-  };
 
   const spawnBodies = useCallback(() => {
     const container = footerRef.current;
@@ -289,13 +263,8 @@ function Footer() {
     <>
       <footer ref={footerRef} className="footer-curtain">
         <div className={`footer-bento${broken ? " is-broken" : ""}`}>
-          {/* Cell 1 — Expanded Status, CTA, Quote & Copy Email */}
+          {/* Cell 1 — CTA & Quote */}
           <div className="footer-cell footer-cell-intro">
-            <div className="footer-status">
-              <span className="footer-status-dot" aria-hidden="true" />
-              <span>OPEN TO INTERNSHIPS &amp; FREELANCE</span>
-            </div>
-
             <div className="footer-cta-copy">
               <h3 className="footer-cta-title">Let&apos;s build something together</h3>
               <p className="footer-cta-desc">
@@ -311,13 +280,6 @@ function Footer() {
               <Link to="/projects" className="footer-mono-btn">
                 Browse projects
               </Link>
-              <button
-                type="button"
-                className={`footer-copy-btn${copied ? " is-copied" : ""}`}
-                onClick={handleCopyEmail}
-              >
-                {copied ? "✓ Copied to clipboard" : `Copy Email · ${EMAIL}`}
-              </button>
             </div>
 
             <blockquote className="footer-quote-block">
@@ -426,7 +388,7 @@ function Footer() {
 
         {/* Edge-to-Edge Wordmark */}
         <div className="footer-wordmark" aria-hidden="true">
-          SUDHANSHU.DEV
+          SUDHANSHU<span className="footer-wordmark-dot">.</span>DEV
         </div>
 
         {/* Gravity Physics Pills */}
@@ -449,12 +411,6 @@ function Footer() {
           </div>
         )}
       </footer>
-
-      <div role="status" aria-live="polite">
-        {copied && (
-          <div className="footer-toast">✓ Copied {EMAIL} to clipboard</div>
-        )}
-      </div>
     </>
   );
 }

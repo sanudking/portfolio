@@ -1,14 +1,14 @@
 const experience = [
   {
     role: "Member — DevSecOps",
-    org: "Google Developers Group on Campus — NIT Jalandhar",
+    org: "Google Developers Group on Campus",
     period: "Nov 2026 – Present",
     duration: "1 mo",
     location: "NIT Jalandhar",
     logo: "/images/gdg.png",
     logoAlt: "Google Developers Group on Campus logo",
     summary:
-      "DevSecOps team member at GDGC NIT Jalandhar, focused on secure development practices, CI/CD and keeping community projects safe to ship.",
+      "DevSecOps team member at GDGC, focused on secure development practices, CI/CD and keeping community projects safe to ship.",
     tags: ["DevSecOps", "CI/CD", "Security"],
     current: true,
   },

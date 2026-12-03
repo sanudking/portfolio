@@ -7,7 +7,7 @@ function Reading() {
     <section id="reading" className="section reading-section">
       <Inertial className="inertial-block" depth={0.8} lag={5}>
         <div className="section-head">
-          <span className="eyebrow">On my desk</span>
+          <span className="eyebrow">Curiosities</span>
           <h2 className="section-title">Currently reading</h2>
           <p className="section-sub">
             Books and papers shaping how I think about systems, browser

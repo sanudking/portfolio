@@ -109,17 +109,12 @@ function Hero() {
   return (
     <section className="hero" style={{ "--planet": activePlanet.accent }}>
       <div className="hero-left">
-        <span className="hero-tag">
-          <span className="dot" aria-hidden="true" />
-          Open to internships & collaborations
-        </span>
-
         <h1 className="hero-title">Hi, I&apos;m Sudhanshu</h1>
 
         <p className="hero-desc">
-          Full-stack developer and CSE undergrad at NIT Jalandhar (Class of
-          2029). I build fast, accessible web apps — from React interfaces to
-          the APIs behind them.
+          Full-stack developer and Computer Science and Engineering undergrad at{" "}
+          <span className="hero-highlight">NIT Jalandhar</span>. I build fast,
+          accessible web apps — from React interfaces to the APIs behind them.
         </p>
 
         <div className="hero-buttons">
@@ -128,14 +123,7 @@ function Hero() {
             className="btn btn-primary"
             onClick={() => navigate("/projects")}
           >
-            View projects
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => navigate("/contact")}
-          >
-            Contact me
+            Projects
           </button>
           <a
             className="btn btn-ghost"
@@ -192,7 +180,6 @@ function Hero() {
         </div>
 
         <div className="controls-panel">
-          <span className="controls-label">Theme</span>
           <div
             className="btn-container"
             role="group"
