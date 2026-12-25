@@ -8,6 +8,46 @@ const entries = [
     text: "Learned GDB, LLDB and Ghidra, along with the basics of binary exploitation.",
   },
   {
+    date: "Fri, Nov 27",
+    text: "Refined my portfolio’s design system with reusable typography, spacing and motion tokens, and experimented with scroll-aware navigation.",
+  },
+  {
+    date: "Sat, Nov 21",
+    text: "Worked on a real-time collaborative sprint tracker using React, Express, MongoDB Atlas and Socket.IO, exploring JWT authentication and workspace-based real-time events.",
+  },
+  {
+    date: "Mon, Nov 16",
+    text: "Explored semantic retrieval and LLM-based ranking through JobMatch, a résumé-to-job matching prototype using BGE embeddings and FastAPI.",
+  },
+  {
+    date: "Sun, Nov 1",
+    text: "Experimented with splitting Transformer inference across two phones using WebRTC DataChannels, Web Workers and QR pairing in MiniMoL.",
+  },
+  {
+    date: "Sat, Oct 10",
+    text: "Explored word embeddings, vector dimensions and representation learning for a small language-model project.",
+  },
+  {
+    date: "Wed, Oct 7",
+    text: "Experimented with deploying a FastAPI app on Render and replacing an in-memory to-do list with MongoDB.",
+  },
+  {
+    date: "Tue, Sep 8",
+    text: "Debugged a native MediaPipe crash on macOS by isolating the hand-landmarker test and changing library versions. Got live camera inference working again.",
+  },
+  {
+    date: "Sat, Sep 5",
+    text: "Trained and evaluated a six-class temporal GRU for hand-action recognition using MediaPipe landmarks, and tested predictions on video clips.",
+  },
+  {
+    date: "Fri, Sep 4",
+    text: "Experimented with real-time 3D human mesh generation from webcam footage using HMR.",
+  },
+  {
+    date: "Wed, Sep 2",
+    text: "Annotated an action-recognition dataset using Roboflow and explored YOLO, MediaPipe, ONNX Runtime and model quantisation.",
+  },
+  {
     date: "Sun, Aug 19",
     text: "Built an agentic AI assistant with LangChain and Tavily for live web access.",
   },
