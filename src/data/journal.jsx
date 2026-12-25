@@ -4,6 +4,10 @@
  */
 const entries = [
   {
+    date: "Thu, Dec 24",
+    text: "Learned GDB, LLDB and Ghidra, along with the basics of binary exploitation.",
+  },
+  {
     date: "Sun, Aug 19",
     text: "Built an agentic AI assistant with LangChain and Tavily for live web access.",
   },
